@@ -5,11 +5,13 @@ argument-hint: "[legacy system name]"
 
 Set up this project for a legacy migration. The legacy system's name is: $ARGUMENTS (if empty, ask for it before step 4).
 
-Do the steps in order and report what each one did. Do not overwrite a file that already exists: say it was kept.
+Load the `decision-gates` skill and follow it.
+
+First, check what already exists (git, `.beads/`, `docs/`) and show the user the plan: what each step below will create and what it will keep. Ask them to confirm it before you change anything. Then do the steps in order and report what each one did. Do not overwrite a file that already exists: say it was kept.
 
 1. **Git.** If this folder is not inside a git repository, run `git init`.
-2. **Beads.** Check `bd --version`. If `bd` is missing, stop and tell the user to install it with `go install github.com/steveyegge/beads/cmd/bd@latest` and make sure Go's bin folder (`go env GOPATH`/bin) is on their PATH. If there is no `.beads/` folder here, run `bd init`.
-3. **Folders.** Create `docs/discovery/flows/`, `docs/openapi/`, `docs/design/adr/` and `docs/migration/slices/` if they are missing.
+2. **Beads.** Check `bd --version`. If `bd` is missing, stop and point the user to "Installing beads" in the plugin's README. If there is no `.beads/` folder here, run `bd init`.
+3. **Folders.** Create `docs/discovery/flows/`, `docs/openapi/`, `docs/design/adr/` and `docs/migration/slices/` if they are missing. Create `docs/discovery/decisions.md` with the decision log's header row from the `decision-gates` skill, and record each choice made during this command in it (the target stack is the first).
 4. **Constraints.** If `docs/design/constraints.md` does not exist, show the user the default stack below, ask whether this project changes any of it, and write the file in this form with their answers:
 
    ```markdown
@@ -43,4 +45,4 @@ Do the steps in order and report what each one did. Do not overwrite a file that
 5. **Epic.** Unless `bd list` already shows an open epic for this legacy system, create one:
    `bd create --title="Migrate <legacy system name>" --type=epic --priority=1 --description="Discover, redesign and migrate <legacy system name> step by step. Discovery output: docs/discovery/. Design: docs/design/. Migration slices: docs/migration/slices/."`
    and write its id into `docs/migration/README.md` as `Epic: <id>`.
-6. **Summary.** Tell the user what was created and that the next step is to run the codebase-mapper agent with the path to the legacy code.
+6. **Summary.** Tell the user what was created, and that the next step is `/discover <path to the legacy code>`, which agrees a discovery plan with them before any mapping starts.

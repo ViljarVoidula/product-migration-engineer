@@ -7,11 +7,17 @@ A Claude Code plugin for migrating a legacy application to a new system step by 
 | Component | Kind | Does |
 |-----------|------|------|
 | `/migration-init` | command | Sets a project up: git, beads, the `docs/` folders, the target constraints file, and a beads epic for the legacy system |
+| `/discover` | command | Runs discovery with you in the loop: asks your goals and scope, agrees a plan, maps the code, asks which flows to trace, traces them, then asks you to settle each inferred rule, oddity and open question |
+| `decision-gates` | skill | When the agents stop to ask you, how they ask (one decision per question, options with a recommendation), and how answers are recorded in `docs/discovery/decisions.md` and beads |
 | `codebase-mapper` | agent | Inventories the legacy codebase and writes `docs/discovery/system-map.md`, with one beads task per business flow |
 | `flow-extractor` | agent | Traces flows end to end and writes `docs/discovery/flows/*.md` and `docs/discovery/requirements.md` |
 | `api-reverse-engineering` | skill | Documents an API surface as OpenAPI 3.1 in `docs/openapi/`, including systems you only have running and not as source |
 
 See the [migration playbook](MIGRATION-PLAN.md) for pilot setup, proposed agents, reusable prompts and release criteria.
+
+## You decide, the agents propose
+
+The agents gather evidence and propose; you set the plan and make the key decisions. Subagents can't ask questions themselves, so the main Claude Code session asks you at each gate. That covers the discovery plan, scope, which flow comes first, what an inferred rule means, and whether to keep or fix the old system's oddities. Each agent ends its report with a "Decisions needed" list, and nothing that depends on an open decision goes ahead without your answer. Every answer is logged in `docs/discovery/decisions.md` (and as a beads `decision` issue), and the agents treat it as given from then on.
 
 ## Requirements
 
@@ -51,6 +57,8 @@ A plain `go install` fails on Linux unless the ICU headers are installed (`libic
 
 ```
 docs/
+  discovery/intake.md              /discover (your goals, must-keep behaviour, scope)
+  discovery/decisions.md           every decision you made, read by every agent
   discovery/system-map.md          codebase-mapper
   discovery/flows/<flow>.md        flow-extractor
   discovery/requirements.md        flow-extractor
