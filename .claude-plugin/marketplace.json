@@ -1,0 +1,11 @@
+{
+  "name": "product-migration-engineer",
+  "owner": { "name": "product-migration-engineer" },
+  "plugins": [
+    {
+      "name": "product-migration-engineer",
+      "source": "./",
+      "description": "Legacy discovery and migration planning agents."
+    }
+  ]
+}
