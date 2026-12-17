@@ -8,15 +8,15 @@ For authenticated API and UI checks, follow the [Playwright setup and login guid
 
 | Component | Kind | Does |
 |-----------|------|------|
-| `/migration-init` | command | Sets a project up: git, beads, the `docs/` folders, the target constraints file, and a beads epic for the legacy system |
+| `/migration-init` | command | Sets a project up: git, the `docs/` folders, the target constraints file, and, if you choose beads tracking, a beads epic for the legacy system |
 | `/discover` | command | Runs discovery with you in the loop: asks your goals and scope, agrees a plan, maps the code, selects and traces one process, then asks you to settle each inferred rule, oddity and open question |
 | `/slice` | command | Resume one accepted slice, build it in the target or review release evidence |
 | `/verify-flow` | command | Runs repeatable API and UI checks against legacy or target builds |
 | `runtime-verification` | skill | Prepares Playwright cases and compares sanitized results by requirement |
 | `api-surface-extractor` | agent | Maps operations, consumers and UI states to test cases |
 | `evidence-verifier` | agent | Reviews coverage, unsupported claims and discrepancies |
-| `decision-gates` | skill | When the agents stop to ask you, how they ask (one decision per question, options with a recommendation), and how answers are recorded in `docs/discovery/decisions.md` and beads |
-| `codebase-mapper` | agent | Inventories the legacy codebase and writes `docs/discovery/system-map.md`, with one beads task per business flow |
+| `decision-gates` | skill | When the agents stop to ask you, how they ask (one decision per question, options with a recommendation), and how answers are recorded in `docs/discovery/decisions.md` (and beads, when used) |
+| `codebase-mapper` | agent | Inventories the legacy codebase and writes `docs/discovery/system-map.md`, with one beads task per business flow when beads is used |
 | `flow-extractor` | agent | Traces flows end to end and writes `docs/discovery/flows/*.md` and `docs/discovery/requirements.md` |
 | `/design` | command | Designs one traced flow with you: agrees the product brief, runs the process-designer and asks which journey and which requirement changes you accept, then runs the solution-architect and asks you to settle the architecture option, quality targets, ADRs and breaking contract changes |
 | `/plan-migration` | command | Plans one designed flow's migration with you: asks owners and release constraints, runs the migration-planner, asks you to choose the routing seam, first slice, source of truth and rollback approach, then creates the slices as beads issues |
@@ -29,13 +29,13 @@ See the [migration playbook](MIGRATION-PLAN.md) for pilot setup, proposed agents
 
 ## You decide, the agents propose
 
-The agents gather evidence and propose; you set the plan and make the key decisions. Subagents can't ask questions themselves, so the main Claude Code session asks you at each gate. That covers the discovery plan, scope, which flow comes first, what an inferred rule means, whether to keep or fix the old system's oddities, which redesigned journey and architecture to adopt, quality targets, and how each slice is routed, cut over and rolled back. Design and migration documents stay `Status: proposed` until you accept them. Each agent ends its report with a "Decisions needed" list, and nothing that depends on an open decision goes ahead without your answer. Every answer is logged in `docs/discovery/decisions.md` (and as a beads `decision` issue), and the agents treat it as given from then on.
+The agents gather evidence and propose; you set the plan and make the key decisions. Subagents can't ask questions themselves, so the main Claude Code session asks you at each gate. That covers the discovery plan, scope, which flow comes first, what an inferred rule means, whether to keep or fix the old system's oddities, which redesigned journey and architecture to adopt, quality targets, and how each slice is routed, cut over and rolled back. Design and migration documents stay `Status: proposed` until you accept them. Each agent ends its report with a "Decisions needed" list, and nothing that depends on an open decision goes ahead without your answer. Every answer is logged in `docs/discovery/decisions.md` (and as a beads `decision` issue when you use beads), and the agents treat it as given from then on.
 
 ## Requirements
 
-- **beads (`bd`)**, the issue tracker the agents write to. See [Installing beads](#installing-beads).
-- **git**, since beads keeps its data next to a git repository.
-- **Node 20+ and pnpm** for runtime checks, plus Playwright Chromium for UI or browser login. See [VERIFY.md](VERIFY.md).
+- **git**, for revisions the agents cite and for beads if you use it.
+- **beads (`bd`), optional.** With it, flows, slices and decisions also become issues with dependencies. Without it, everything is tracked in the `docs/` files, which carry status lines, the decision log and the slice order. `/migration-init` asks which you want, and you can add beads later. See [Installing beads](#installing-beads).
+- **Node 20+** for runtime checks. Claude Code installs Playwright with the plugin; Chromium is a one-time download for UI or browser login. See [VERIFY.md](VERIFY.md).
 
 ## Install
 
@@ -120,7 +120,7 @@ For example, select order status, then migrate lookup for one tenant, expand to 
 
 In a fresh session use `/product-migration-engineer:slice order-status-01 status`. The checkpoint points to the exact evidence to reopen. Review never deploys. After an external release, use `/product-migration-engineer:slice order-status-01 observe` with release-owner evidence. Use `rollback` to record an actual reversal and block dependent slices. Neither action changes traffic. See [comparison rules](VERIFY.md#compare-a-slice) for what the automated checks cover.
 
-## Installing beads
+## Installing beads (optional)
 
 ```bash
 CGO_ENABLED=0 go install github.com/steveyegge/beads/cmd/bd@latest

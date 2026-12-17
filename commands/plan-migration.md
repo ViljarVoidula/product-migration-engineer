@@ -1,5 +1,5 @@
 ---
-description: Plan reversible slices for one designed process and track accepted slices in beads.
+description: Plan reversible slices for one designed process, and track accepted slices in beads when the project uses it.
 argument-hint: "<flow> [legacy path] [new codebase path]"
 ---
 
@@ -65,7 +65,7 @@ Then apply the answers. Put the decision ids into `plan.md` and the slice files.
 
 ## 5. Track (beads)
 
-Show the issues you will create, and ask before you create them. Skip this step if `bd` isn't on the PATH or there's no epic, and say which one is missing.
+Skip this step if `docs/migration/README.md` says `Tracking: docs`, `bd` isn't on the PATH, or there's no epic; say which, and set each slice's `Beads:` line to `n/a`. The slice table and order in `plan.md` then track the work. Otherwise show the issues you will create, and ask before you create them.
 
 1. **Flow epic.** Unless `bd list --all --parent <epic> --title-contains "Migrate flow: <flow>" --json` finds an exact title and parent match, create it:
    `bd create --title="Migrate flow: <flow>" --type=epic --priority=1 --parent=<epic> --description="Plan: docs/migration/plan.md. Design: docs/design/<flow>/."`

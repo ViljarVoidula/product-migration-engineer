@@ -59,9 +59,18 @@ Within a tier, rank by business impact: users or revenue affected, how often it 
 - **"You decide" is an answer.** Record it as delegated, with the option you chose.
 - **No answer means no action.** Don't proceed past a gate without one. Do the work that doesn't depend on it, then ask again.
 
+## Tracking: beads or docs only
+
+beads is optional. `docs/migration/README.md` has a `Tracking:` line, set by `/migration-init`:
+
+- `Tracking: beads` — work items, dependencies and decisions also go into beads under the epic named on the `Epic:` line.
+- `Tracking: docs` — nothing is written to beads. The documents carry the state on their own: the decision log, the flows table in the system map, the `Status:` lines of design and migration documents, the slice table and order in `plan.md`, and `traceability.md`. Beads columns and `Beads:` lines say `n/a`.
+
+Every bd step anywhere in this plugin runs only with `Tracking: beads`, `bd` on the PATH and a `.beads/` folder. If the line says beads but `bd` is missing, say so once, carry on docs only for this run, and don't fail. With no `Tracking:` line, treat the project as `Tracking: docs` if `bd` is missing, and as `Tracking: beads` if `bd` and `.beads/` are there. Never install beads or run `bd init` without asking.
+
 ## Recording decisions
 
-Prefix new decision questions with [global], [flow] or [flow-NN] using actual IDs. Check untagged historical decisions for applicability. Every answered gate goes into `docs/discovery/decisions.md`, newest last, and into beads when the project uses it:
+Prefix new decision questions with [global], [flow] or [flow-NN] using actual IDs. Check untagged historical decisions for applicability. Every answered gate goes into `docs/discovery/decisions.md`, newest last, and into beads when the project tracks in beads (see above; otherwise the Beads column says `n/a`):
 
 ```markdown
 | ID | Date | Decision | Options considered | Chosen | By | Evidence | Beads |

@@ -4,16 +4,25 @@ Use a test tenant and synthetic data on an approved local or staging build. Revi
 
 ## One-time setup
 
-From the migration workspace, point PME at a trusted checkout of this plugin. Use Node 20+ and pnpm. The plugin checkout owns the dependencies. The legacy and target applications need no package changes.
+Use Node 20+. The plugin owns its dependencies; the legacy and target applications need no package changes. `PME` below is the plugin's folder.
+
+**Installed from the marketplace.** Claude Code installs the plugin's npm dependencies (Playwright) by itself, from `package-lock.json`. Point `PME` at the installed copy and download the browser once (skip it for API-only checks):
+
+```bash
+export PME="$(ls -td ~/.claude/plugins/cache/product-migration-engineer/product-migration-engineer/*/ | head -1)"
+npx -y playwright@1.66.0 install chromium
+```
+
+**From a local checkout** (to try changes before they are pushed):
 
 ```bash
 export PME=/absolute/path/to/product-migration-engineer
-pnpm --dir "$PME" install --frozen-lockfile
-pnpm --dir "$PME" exec playwright install chromium  # skip for API-only use
+npm --prefix "$PME" ci --ignore-scripts
+npx -y playwright@1.66.0 install chromium
 claude --plugin-dir "$PME" --add-dir /absolute/path/to/legacy
 ```
 
-For marketplace installs, tell Claude the checkout path if the installed copy lacks dependencies. Run all profile and check commands from the same migration workspace. Keep the same PME variable in your private terminal.
+Keep the browser version the same as the `playwright` version in `package-lock.json`. Run all profile and check commands from the same migration workspace, with the same `PME` in your private terminal.
 
 ## Choose a login method
 
@@ -60,7 +69,7 @@ node "$PME/scripts/verify.js" run https://legacy.example.test reader docs/verifi
 node "$PME/scripts/verify.js" clear https://legacy.example.test reader
 ```
 
-Clear deletes the local profile. Revoke active sessions separately with the provider. Run `pnpm --dir "$PME" test` to exercise the runner against a temporary loopback fixture.
+Clear deletes the local profile. Revoke active sessions separately with the provider. Run `npm --prefix "$PME" test` to exercise the runner against a temporary loopback fixture.
 
 ## What results mean
 

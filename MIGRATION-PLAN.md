@@ -4,7 +4,7 @@ Start with what matters most: the core flow that carries the product's value pro
 
 ## Start a pilot
 
-From the target workspace, load this checkout and give Claude access to the legacy source. Use a read-only snapshot and record its revision. Install Git and beads as described in the [README](README.md).
+From the target workspace, load this checkout and give Claude access to the legacy source. Use a read-only snapshot and record its revision. Install Git, and beads if you want issue tracking, as described in the [README](README.md).
 
 ```sh
 claude --plugin-dir /absolute/path/to/product-migration-engineer --add-dir /absolute/path/to/legacy
@@ -43,7 +43,7 @@ Use this shared instruction for every role.
 ### 3. Choose the architecture and sequence the migration
 
 - **solution-architect** — Read `docs/design/constraints.md`. Estimate peak requests, concurrency, data growth and hotspots with explicit assumptions. Agree latency, availability, recovery and cost targets. Compare a modular application with independently scaled components against those targets and team capacity. Choose the simplest option that meets the evidence. Document boundaries, data ownership, consistency, tenant isolation, failure handling, observability, capacity tests and triggers for scaling in `docs/design/adr/<flow>.md`. Version target contracts separately under `docs/design/<flow>/contracts/`. Explain compatibility for every consumer.
-- **migration-planner** — Divide the journey into independently releasable vertical slices. Sequence dependencies in beads under the migration epic. For each slice as it becomes active write `docs/migration/slices/<id>.md` with owner, scope, acceptance tests, routing flag, source of truth per phase, schema expansion, resumable backfill, reconciliation, cutover, rollback and retirement criteria. Explain how writes made after cutover survive rollback. Avoid duplicate external effects during comparison.
+- **migration-planner** — Divide the journey into independently releasable vertical slices. Sequence dependencies in the plan, and in beads under the migration epic when the project uses it. For each slice as it becomes active write `docs/migration/slices/<id>.md` with owner, scope, acceptance tests, routing flag, source of truth per phase, schema expansion, resumable backfill, reconciliation, cutover, rollback and retirement criteria. Explain how writes made after cutover survive rollback. Avoid duplicate external effects during comparison.
 
 **Exit when** engineering confirms the design, each slice has a testable outcome and the first slice can be reverted safely.
 

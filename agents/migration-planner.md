@@ -55,7 +55,7 @@ You cannot talk to the user: the session that started you does, using the `decis
 ## Output
 
 - `docs/migration/plan.md`: add or update this flow's section. It starts with `Status: proposed`, the revisions and the journey and architecture statuses, then: **Strategy**, **Routing seam** (with `path:line`), **Data during migration** (a table: phase, entity, source of truth, sync, drift check), **Consumers** (each reader and writer, and the slice that moves or protects it), **External side effects**, **Slices** (a table: id, title, outcome, depends on, size, rollback type), **Order** (a Mermaid graph), **Risks**, **Open questions**.
-- `docs/migration/slices/<flow>-<NN>-<slug>.md`, one per detailed slice, beginning with `Status: proposed`, `Flow:`, `Depends on:`, `Owner:` (from `release.md` if it names one, else `pending`), `Beads: pending`, then the sections from step 4.
+- `docs/migration/slices/<flow>-<NN>-<slug>.md`, one per detailed slice, beginning with `Status: proposed`, `Flow:`, `Depends on:`, `Owner:` (from `release.md` if it names one, else `pending`), `Beads: pending` (`n/a` when tracking is docs only), then the sections from step 4.
 - `docs/migration/traceability.md`: one row per requirement and slice pair, adding or updating only this flow's rows:
 
   ```text

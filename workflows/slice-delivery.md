@@ -2,8 +2,8 @@
 
 Handle these two actions before entry checks. They never deploy, change traffic or run a rollback. Validate release-owner evidence for this exact slice, cohort and deployed build. Keep the prior checkpoint and decision history.
 
-- **rollback** — Record a reported rollback even when approvals or checks have expired. Mark this slice held, link the incident, reconciliation of post-cutover writes and recovery owner. Flag transitive dependents as blocked in the plan and beads. Never mark them safe until independently rechecked.
-- **observe** — Require a passing review on this build, owner approval, actual rollout times, completed observation window, thresholds versus measured outcomes, side-effect and reconciliation checks and no unresolved blockers. Missing evidence leaves the slice pending. Record observed only on success, then close the matching slice issue. Do not close the process if another cohort, consumer or retirement check remains.
+- **rollback** — Record a reported rollback even when approvals or checks have expired. Mark this slice held, link the incident, reconciliation of post-cutover writes and recovery owner. Flag transitive dependents as blocked in the plan, and in beads when the project tracks there. Never mark them safe until independently rechecked.
+- **observe** — Require a passing review on this build, owner approval, actual rollout times, completed observation window, thresholds versus measured outcomes, side-effect and reconciliation checks and no unresolved blockers. Missing evidence leaves the slice pending. Record observed only on success, then close the matching slice issue if the project tracks in beads. Do not close the process if another cohort, consumer or retirement check remains.
 
 For either action update the checkpoint and traceability, then stop.
 

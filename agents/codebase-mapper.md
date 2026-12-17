@@ -61,7 +61,7 @@ If the scope is too large for one pass, write the map for what you covered, list
 
 ## Tracking (beads)
 
-Skip this section if `bd` is not on the PATH or the project has no `.beads/` folder, and say so in your reply.
+beads is optional. Skip this section if `docs/migration/README.md` says `Tracking: docs`, `bd` is not on the PATH, or the project has no `.beads/` folder, and say which in one line of your reply. Everything else in your work stays the same.
 
 1. Read the epic id from `docs/migration/README.md` (the line `Epic: <id>`). If there is none, skip tracking and say the project needs `/migration-init`.
 2. For each candidate business flow, check `bd list --all --parent <epic> --title-contains "Trace flow: <flow-name>" --json`. Match exact title under the recorded parent, including closed tasks. If no issue exists, create one:
