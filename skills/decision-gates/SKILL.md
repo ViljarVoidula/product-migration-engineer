@@ -1,6 +1,6 @@
 ---
 name: decision-gates
-description: Use when running migration or product discovery work (the codebase-mapper and flow-extractor agents, /discover, /migration-init, and later design and migration planning) so the user sets the plan and confirms key decisions before work depends on them. Defines when to stop and ask, how to ask, and how to record the answer.
+description: Use in migration commands to scope context, resolve decisions and record approvals.
 ---
 
 # Decision gates
@@ -8,6 +8,12 @@ description: Use when running migration or product discovery work (the codebase-
 Migration and product discovery is the user's call at every turn that matters: what to migrate, in what order, what the old system's odd behaviour means, and what to keep. The agents gather evidence and propose; the user decides; the decision is written down.
 
 Subagents cannot talk to the user. They run to the end and return a report. So the main session owns every conversation with the user: it asks before it sends an agent, and it reads each agent's "Decisions needed" section and asks the user before acting on it.
+
+## Scope and reuse
+
+One flow is one business process. Map broadly once, queue other processes by ID, then work on one active slice. Retrieve shared tables by exact IDs, global decisions and affected entities. Include superseding decisions and unresolved dependencies. Check revisions, uncommitted changes and affected callers before reusing prior work. Expand when coverage is uncertain.
+
+Pass each agent the scope, paths, revisions, relevant IDs and unresolved questions, never the full conversation. Ask for changed findings, evidence pointers, blockers and next action in about 150 words plus necessary decisions. Keep detailed evidence in artifacts. Skip unchanged stages and settled questions. A confirmed scope covers its stated steps until risks or inputs change. Serialize shared writes, check IDs before appending, and update by ID. Never truncate a risk to fit a budget.
 
 ## When to stop and ask
 
@@ -36,7 +42,7 @@ Don't ask about things that are evidence rather than choices (what the code does
 
 ## Recording decisions
 
-Every answered gate goes into `docs/discovery/decisions.md`, newest last, and into beads when the project uses it:
+Prefix new decision questions with [global], [flow] or [flow-NN] using actual IDs. Check untagged historical decisions for applicability. Every answered gate goes into `docs/discovery/decisions.md`, newest last, and into beads when the project uses it:
 
 ```markdown
 | ID | Date | Decision | Options considered | Chosen | By | Evidence | Beads |
@@ -52,9 +58,28 @@ bd close <id> --reason="Decided: <option>"
 
 Agents read `decisions.md` before they start, and treat every row as given. A decision is changed only by a new row that says which one it replaces.
 
+## Document status
+
+Design and migration documents (`brief.md`, `journey.md`, `architecture.md`, ADRs, `plan.md`, slice files) start with a status line:
+
+- `Status: proposed` — written by an agent. Nothing that depends on it should be treated as settled.
+- `Status: accepted (D-xxx)` — the user accepted it; the decision id says when and what.
+- `Status: rejected (D-xxx)` or `Status: superseded by <file>`.
+
+Only the main session sets `accepted`, and only after the user answers. An agent that has to work from a document that isn't accepted says so at the top of its own output and in its reply.
+
 ## Agent reports
 
-Every discovery agent ends its reply with this section. The main session turns it into questions:
+Every agent ends its reply with this section. The main session turns it into questions.
+
+What goes in it:
+
+- **Only what is still open.** A change that just applies a recorded decision isn't asked again: cite the decision id in the document and leave it out.
+- **Group what stands or falls together.** New requirements that only exist because of one option, or keeps that follow from the chosen journey, are one decision ("accept these five as a set"), with the members listed. The user can still split a group.
+- **Most blocking first, at most 8.** Anything beyond that goes under "Later decisions" as one line each; the main session asks those in a later round.
+- **Need decided, mechanism not.** If a requirement needs something the constraints leave "Not yet decided" (a notification channel, a queue), name the need, leave the mechanism to the agent that owns it, and don't ask the user to pick a mechanism early.
+
+The form:
 
 ```markdown
 ## Decisions needed
@@ -65,3 +90,5 @@ Every discovery agent ends its reply with this section. The main session turns i
 ```
 
 An agent that met no decision says "Decisions needed: none".
+
+Agents never query the legacy system's data or production systems themselves. When a number would settle a question (a baseline, how many rows break a new rule), they write the read-only query and say who should run it against a copy.

@@ -1,5 +1,5 @@
 ---
-description: Set up the current project for a legacy migration — git, beads, the docs folders, the target constraints file, and a beads epic for the legacy system.
+description: Initialize migration docs, constraints, Git and beads.
 argument-hint: "[legacy system name]"
 ---
 
@@ -11,7 +11,7 @@ First, check what already exists (git, `.beads/`, `docs/`) and show the user the
 
 1. **Git.** If this folder is not inside a git repository, run `git init`.
 2. **Beads.** Check `bd --version`. If `bd` is missing, stop and point the user to "Installing beads" in the plugin's README. If there is no `.beads/` folder here, run `bd init`.
-3. **Folders.** Create `docs/discovery/flows/`, `docs/openapi/`, `docs/design/adr/` and `docs/migration/slices/` if they are missing. Create `docs/discovery/decisions.md` with the decision log's header row from the `decision-gates` skill, and record each choice made during this command in it (the target stack is the first).
+3. **Folders.** Create `docs/discovery/flows/`, `docs/openapi/`, `docs/design/adr/` and `docs/migration/slices/` if they are missing (`/design` adds `docs/design/<flow>/` per flow). Create `docs/discovery/decisions.md` with the decision log's header row from the `decision-gates` skill, and record each choice made during this command in it (the target stack is the first).
 4. **Constraints.** If `docs/design/constraints.md` does not exist, show the user the default stack below, ask whether this project changes any of it, and write the file in this form with their answers:
 
    ```markdown
@@ -45,4 +45,4 @@ First, check what already exists (git, `.beads/`, `docs/`) and show the user the
 5. **Epic.** Unless `bd list` already shows an open epic for this legacy system, create one:
    `bd create --title="Migrate <legacy system name>" --type=epic --priority=1 --description="Discover, redesign and migrate <legacy system name> step by step. Discovery output: docs/discovery/. Design: docs/design/. Migration slices: docs/migration/slices/."`
    and write its id into `docs/migration/README.md` as `Epic: <id>`.
-6. **Summary.** Tell the user what was created, and that the next step is `/discover <path to the legacy code>`, which agrees a discovery plan with them before any mapping starts.
+6. **Summary.** Tell the user what was created, and the order of work from here: `/discover <path to the legacy code>` (which agrees a discovery plan before any mapping starts), then `/design <flow>` and `/plan-migration <flow>` for each flow.

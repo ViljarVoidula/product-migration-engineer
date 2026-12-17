@@ -10,17 +10,17 @@ From the target workspace, load this checkout and give Claude access to the lega
 claude --plugin-dir /absolute/path/to/product-migration-engineer --add-dir /absolute/path/to/legacy
 ```
 
-Run `/product-migration-engineer:migration-init <system name>`. Confirm target constraints and identify a product owner, engineering owner and release owner. Then paste this into the main Claude Code session.
+Run `/product-migration-engineer:migration-init <system name>`. Confirm target constraints and identify a product owner, engineering owner and release owner. Run `/product-migration-engineer:discover <legacy-path> [flow]` to begin. For an existing slice use `/product-migration-engineer:slice <flow-NN> status`. The following prompt illustrates the pilot scope.
 
 > Use codebase-mapper on <legacy path>. Rank the candidate flows by user impact, volume, dependencies, risk and ease of rollback. Mark missing evidence. Recommend one pilot and explain the choice. Run flow-extractor for the selected flow only. Report unmapped areas and the three questions most likely to change the design. Stop before redesign.
 
-These two agents exist. The remaining roles below are **proposed**. Paste their prompts into the main session now or package them as agents for repeat use.
+codebase-mapper, flow-extractor, api-surface-extractor, evidence-verifier, process-designer, solution-architect and migration-planner exist, driven by `/discover`, [`/verify-flow`](VERIFY.md), `/design` and `/plan-migration`. The remaining roles below are **proposed**. Paste their prompts into the main session now or package them as agents for repeat use.
 
 ## Build the plugin in three increments
 
-1. **Discovery** — Add the contract extractor and evidence verifier. Test on a small fixture containing a UI action, route, permission check, failed validation and queued job. Seed one unsupported requirement and verify that it gets flagged.
-2. **Design** — Add product, process, architecture and planning agents. Require a reviewed pilot brief and an architecture decision before generating delivery tasks.
-3. **Delivery** — Add implementation and independent review agents. Exercise the whole loop on the pilot, including a failed rollout rehearsal, before expanding to other flows.
+1. **Discovery** — Exercise the contract extractor and evidence verifier. Test on a small fixture containing a UI action, route, permission check, failed validation and queued job. Seed one unsupported requirement and verify that it gets flagged.
+2. **Design** — Add product research to the existing design and planning agents. Require a reviewed pilot brief and an architecture decision before generating delivery tasks.
+3. **Delivery** — Use `/slice` for implementation and independent evidence review. Exercise the whole loop on the pilot, including a failed rollout rehearsal, before expanding to other flows.
 
 Put each role in `agents/<name>.md` with YAML frontmatter containing `name`, a `description` that states when to use it, and `tools`. Start with Read, Grep and Glob for analysis. Let the main session save returned drafts and update beads. Give the implementer Edit, Write and Bash for target code and local tests only. Enforce legacy read-only access outside the prompts.
 
@@ -36,7 +36,7 @@ Use this shared instruction for every role.
 
 ### 1. Discover and verify
 
-- **api-surface-extractor** — Trace inbound and outbound HTTP, RPC, events, jobs and file exchanges. Identify callers, owners, schemas, permissions, errors, retries, ordering, idempotency, rate limits and side effects. Write observed HTTP contracts to `docs/openapi/<service>.yaml` and other contracts to `docs/discovery/interfaces/<flow>.md`. Link operations to rule IDs. Mark unknowns. Use source and approved sanitized examples. For runtime-only systems, use the existing API skill only within approved access and skip any bypass steps.
+- **api-surface-extractor** — Trace inbound and outbound HTTP, RPC, events, jobs and file exchanges. Identify callers, owners, schemas, permissions, errors, retries, ordering, idempotency, rate limits and side effects. Write observed HTTP contracts to `docs/openapi/<service>.yaml` and other contracts to `docs/discovery/interfaces/<flow>.md`. Link operations to rule IDs. Mark unknowns. Use source and approved sanitized examples. For runtime-only systems, use the existing API skill only within approved access and use sanitized observations.
 - **evidence-verifier** — Independently sample the source and tests, then reconcile every mapped entry point in scope with flows, requirements and contracts. Check alternate roles, flags, failures, async effects and hidden consumers. Record gaps, conflicts and uncovered branches in `docs/discovery/reviews/<flow>.md`. Return blocked if a critical rule or consumer is unknown.
 
 **Exit when** each in-scope behavior has evidence or an explicit unresolved gap, and critical gaps are resolved. A documented legacy rule is a candidate requirement until product review.
@@ -51,7 +51,7 @@ Use this shared instruction for every role.
 ### 3. Choose the architecture and sequence the migration
 
 - **solution-architect** — Read `docs/design/constraints.md`. Estimate peak requests, concurrency, data growth and hotspots with explicit assumptions. Agree latency, availability, recovery and cost targets. Compare a modular application with independently scaled components against those targets and team capacity. Choose the simplest option that meets the evidence. Document boundaries, data ownership, consistency, tenant isolation, failure handling, observability, capacity tests and triggers for scaling in `docs/design/adr/<flow>.md`. Version target contracts separately under `docs/design/<flow>/contracts/`. Explain compatibility for every consumer.
-- **migration-planner** — Divide the journey into independently releasable vertical slices. Sequence dependencies in beads under the migration epic. For each slice write `docs/migration/slices/<id>.md` with owner, scope, acceptance tests, routing flag, source of truth per phase, schema expansion, resumable backfill, reconciliation, cutover, rollback and retirement criteria. Explain how writes made after cutover survive rollback. Avoid duplicate external effects during comparison.
+- **migration-planner** — Divide the journey into independently releasable vertical slices. Sequence dependencies in beads under the migration epic. For each slice as it becomes active write `docs/migration/slices/<id>.md` with owner, scope, acceptance tests, routing flag, source of truth per phase, schema expansion, resumable backfill, reconciliation, cutover, rollback and retirement criteria. Explain how writes made after cutover survive rollback. Avoid duplicate external effects during comparison.
 
 **Exit when** engineering confirms the design, each slice has a testable outcome and the first slice can be reverted safely.
 
