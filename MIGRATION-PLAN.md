@@ -14,19 +14,11 @@ Run `/product-migration-engineer:migration-init <system name>`. Confirm target c
 
 > Use codebase-mapper on <legacy path>. Rank the candidate flows by user impact, volume, dependencies, risk and ease of rollback. Mark missing evidence. Recommend one pilot and explain the choice. Run flow-extractor for the selected flow only. Report unmapped areas and the three questions most likely to change the design. Stop before redesign.
 
-codebase-mapper, flow-extractor, api-surface-extractor, evidence-verifier, process-designer, solution-architect and migration-planner exist, driven by `/discover`, [`/verify-flow`](VERIFY.md), `/design` and `/plan-migration`. The remaining roles below are **proposed**. Paste their prompts into the main session now or package them as agents for repeat use.
+## Delivery loop
 
-## Build the plugin in three increments
+Use `/design` and `/plan-migration` for one process. Approve only the active slice and its [verification inventory](VERIFY.md#compare-a-slice). Use `/slice <flow-NN> build` then `review`. The main session handles product research, implementation and release review with the independent evidence-verifier. The role descriptions below are responsibilities. See README for the installed agent names.
 
-1. **Discovery** — Exercise the contract extractor and evidence verifier. Test on a small fixture containing a UI action, route, permission check, failed validation and queued job. Seed one unsupported requirement and verify that it gets flagged.
-2. **Design** — Add product research to the existing design and planning agents. Require a reviewed pilot brief and an architecture decision before generating delivery tasks.
-3. **Delivery** — Use `/slice` for implementation and independent evidence review. Exercise the whole loop on the pilot, including a failed rollout rehearsal, before expanding to other flows.
-
-Put each role in `agents/<name>.md` with YAML frontmatter containing `name`, a `description` that states when to use it, and `tools`. Start with Read, Grep and Glob for analysis. Let the main session save returned drafts and update beads. Give the implementer Edit, Write and Bash for target code and local tests only. Enforce legacy read-only access outside the prompts.
-
-Keep orchestration in the main session. Add a user-invoked `skills/migrate-flow/SKILL.md` with `disable-model-invocation: true`, using this coordinator prompt.
-
-> Take <flow>, <legacy revision>, <target path> and <stage>. Read the epic, system map, constraints and prior decisions. Run the requested stage using the roles below in order. Pass file paths and stable IDs to each role. Save reviewed outputs in the target workspace. Reuse matching issues and IDs on reruns. If evidence changes, flag affected decisions and tests for review. End with artifacts, blockers, owner and next action. Never claim approval, test success or production results without evidence. Never deploy or delete data.
+The release owner performs any deployment. Use `/slice <flow-NN> observe` with actual outcomes or `rollback` to record a reversal. Progress only after a successful observation window. Return to planning to expand the next slice.
 
 ## Role prompts and handoffs
 

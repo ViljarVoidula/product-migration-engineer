@@ -58,8 +58,8 @@ Match existing rows by flow and rule IDs. Preserve IDs and decisions. Flag chang
 
 Skip this section if `bd` is not on the PATH or the project has no `.beads/` folder, and say so in your reply.
 
-- **Before tracing a flow:** find its issue with `bd list --title-contains "Trace flow: <flow-name>" --json` and claim it with `bd update <id> --claim`. If it has no issue, create one under the epic in `docs/migration/README.md` first, as the codebase-mapper does.
-- **Open questions and oddities:** create one issue each under the epic, `--type=spike` for a question and `--type=bug` for an oddity, with `--deps=discovered-from:<flow issue id>`.
+- **Before tracing a flow:** find its issue with `bd list --all --parent <epic> --title-contains "Trace flow: <flow-name>" --json` and match the exact title under that epic. Reuse closed evidence on unchanged runs. For material changes reopen the existing task with reason. Claim an unassigned open task with `bd update <id> --claim`. If it has no issue, create one under the epic in `docs/migration/README.md` first, as the codebase-mapper does.
+- **Open questions and oddities:** reuse exact existing issues or create one issue each under the epic, `--type=spike` for a question and `--type=bug` for an oddity, with `--deps=discovered-from:<flow issue id>`.
 - **When the flow file is written:** `bd close <id> --reason="Flow documented in docs/discovery/flows/<flow-name>.md: <n> steps, <n> rules, <n> requirements"`.
 - **If you stop before finishing:** leave the issue open and add what is left with `bd update <id> --append-notes="<what remains>"`.
 

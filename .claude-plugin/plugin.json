@@ -1,6 +1,15 @@
 {
   "name": "product-migration-engineer",
-  "version": "0.1.0",
-  "description": "Agents and skills that map a legacy application, extract its business flows, requirements and API surface, and plan a step-by-step migration to a new system.",
-  "keywords": ["migration", "legacy", "discovery", "openapi", "beads"]
+  "version": "0.2.0",
+  "description": "Discover legacy processes, design replacements and verify reversible migration slices with Playwright.",
+  "keywords": [
+    "migration",
+    "legacy",
+    "discovery",
+    "openapi",
+    "beads"
+  ],
+  "author": {
+    "name": "product-migration-engineer"
+  }
 }

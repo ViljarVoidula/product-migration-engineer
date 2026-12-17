@@ -2,19 +2,24 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { spawn } from 'node:child_process'
-import { mkdtemp, rm, writeFile, readdir, stat } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile, readdir, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 test('migration verification against a disposable application', async t => {
   const home = await mkdtemp(join(tmpdir(), 'migration-'))
-  let writes = 0
+  let writes = 0, redirected = 0
   const secret = 'never-print-this'
   const server = createServer((req, res) => {
     if (req.method !== 'GET') writes++
     if (req.url === '/private' && req.headers.cookie !== 'session=test') {
       res.writeHead(302,{ location: '/orders' })
+      return res.end()
+    }
+    if (req.url === '/unexpected') redirected++
+    if (req.url === '/bounce') {
+      res.writeHead(302,{ location: '/unexpected' })
       return res.end()
     }
     if (req.url === '/orders' || req.url === '/private') {
@@ -56,15 +61,28 @@ test('migration verification against a disposable application', async t => {
   const dir = join(home,'.migration-sessions')
   const session = join(dir,(await readdir(dir))[0])
   assert.equal((await stat(session)).mode & 0o777,0o600)
-  const old = await run('run','reader',[api],0,origin,['orders-01','legacy','v1','demo'])
+  const inventory = {slice:'orders-01',groups:[{role:'reader',fixture:'demo',control:'REQ-1',cases:[api]}]}
+  await run('run','reader',inventory,2,origin,['orders-02','legacy','v1','demo'])
+  const old = await run('run','reader',inventory,0,origin,['orders-01','legacy','v1','demo'])
   const next = await run('run','reader',[api],0,origin,['orders-01','target','v2','demo'])
   assert.equal(JSON.parse(old).assertion,JSON.parse(next).assertion)
   assert.equal(JSON.parse(old).fixture,'demo')
+  await writeFile(join(home,'plan.json'), JSON.stringify(inventory))
+  for (const [name,data] of [['old',old],['new',next]]) {
+    const folder = join(home,name,'reader','demo')
+    await mkdir(folder,{recursive:true})
+    await writeFile(join(folder,'run.jsonl'),data)
+  }
+  const compare = fileURLToPath(new URL('../scripts/compare.js',import.meta.url))
+  const child = spawn(process.execPath,[compare,'--inventory','plan.json','orders-01','v1','v2','old','new'],{cwd:home})
+  assert.equal(await new Promise(resolve => child.on('close',resolve)),0)
   await run('run','reader',[api],2,'https://example.invalid')
   await run('run','reader',[{...api,path:'//example.invalid'}],2)
   await run('run','reader',[{...api,method:'POST'}],2)
   assert.match(await run('run','reader',[{...api,path:'/redirect'}],1),/unexpected-status-302/)
   assert.match(await run('run','reader',[{...api,json:{missing:true}}],1),/json-mismatch/)
+  await writeFile(session,'{}')
+  await run('run','reader',[{...api,status:401}],2)
   await writeFile(session,JSON.stringify({state:{origins:[],cookies:[{name:'session',value:'test',domain:'127.0.0.1',path:'/',expires:-1,httpOnly:true,secure:false,sameSite:'Lax'}]}}))
   await run('run','reader',[api])
   const protectedUI = { id:'private',kind:'ui',path:'/private',visible:'h1',text:'Orders' }
@@ -72,10 +90,11 @@ test('migration verification against a disposable application', async t => {
   await run('clear','reader')
   await run('run','reader',[api],2)
   const ui = { id:'REQ-2',kind:'ui',path:'/orders',visible:'h1',text:'Orders' }
-  const result = await run('run','anonymous',[ui,protectedUI,{...ui,id:'wrong',text:'Other'},{...ui,id:'blocked',path:'/write',text:'Blocked'}],1)
+  const result = await run('run','anonymous',[ui,protectedUI,{...ui,id:'bounce',path:'/bounce'},{...ui,id:'wrong',text:'Order'},{...ui,id:'blocked',path:'/write',text:'Blocked'}],1)
   assert.match(result,/"result":"pass"/)
   assert.match(result,/navigation-failed/)
   assert.match(result,/text-mismatch/)
   assert.match(result,/blocked-request/)
   assert.equal(writes,0)
+  assert.equal(redirected,0)
 })

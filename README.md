@@ -72,7 +72,7 @@ Give Claude access to the legacy code, for example by starting it with `--add-di
 
 For example, select order status, then migrate lookup for one tenant, expand to other tenants and retire the old read path. Keep unrelated processes queued. Check shared writers and consumers throughout. Plan each next slice just before building it. Return to `/plan-migration` after the preceding slice meets its observation criteria. If another process blocks it, record the dependency and agree the order before switching.
 
-In a fresh session use `/product-migration-engineer:slice order-status-01 status`. The checkpoint points to the exact evidence to reopen. Review never deploys. The release owner supplies rollout and rollback evidence. See [comparison rules](VERIFY.md#compare-a-slice) for what the automated checks cover.
+In a fresh session use `/product-migration-engineer:slice order-status-01 status`. The checkpoint points to the exact evidence to reopen. Review never deploys. After an external release, use `/product-migration-engineer:slice order-status-01 observe` with release-owner evidence. Use `rollback` to record an actual reversal and block dependent slices. Neither action changes traffic. See [comparison rules](VERIFY.md#compare-a-slice) for what the automated checks cover.
 
 ## Installing beads
 

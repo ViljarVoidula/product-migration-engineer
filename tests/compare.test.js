@@ -36,3 +36,33 @@ for (const [name, rows, status, match] of [
   assert.equal(result.status,status,result.stderr)
   if (match) assert.match(result.stdout,match)
 })
+
+import { mkdirSync } from 'node:fs'
+import { fingerprint } from '../scripts/cases.js'
+
+test('approved inventory binds all groups and detects coordinated changes', t => {
+  const dir = mkdtempSync(join(tmpdir(),'inventory-'))
+  t.after(() => rmSync(dir,{recursive:true,force:true}))
+  const c = {id:'A',kind:'api',path:'/me',status:200,json:{role:'reader'}}
+  const plan = {slice:a.slice,groups:[{role:'reader',fixture:'demo',control:'A',cases:[c]}]}
+  function run(code) {
+    writeFileSync(join(dir,'plan.json'),JSON.stringify(plan))
+    const result = spawnSync(process.execPath,[compare,'--inventory','plan.json',a.slice,'v1','v2','old','new'],
+      {cwd:dir,encoding:'utf8'})
+    assert.equal(result.status,code,result.stderr)
+  }
+  for (const [file,row] of [['old',a],['new',b]]) {
+    const subdir = join(dir,file,'reader','demo')
+    mkdirSync(subdir,{recursive:true})
+    writeFileSync(join(subdir,'run.jsonl'),JSON.stringify({...row,...fingerprint(c)}))
+  }
+  run(0)
+  c.json.role = 'admin'
+  run(1)
+  c.json.role = 'reader'
+  plan.groups[0].control = 'missing'
+  run(2)
+  plan.groups[0].control = 'A'
+  plan.groups.push({role:'anonymous',fixture:'demo',cases:[{...c,status:401}]})
+  run(2)
+})

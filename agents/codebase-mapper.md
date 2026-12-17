@@ -63,10 +63,10 @@ If the scope is too large for one pass, write the map for what you covered, list
 Skip this section if `bd` is not on the PATH or the project has no `.beads/` folder, and say so in your reply.
 
 1. Read the epic id from `docs/migration/README.md` (the line `Epic: <id>`). If there is none, skip tracking and say the project needs `/migration-init`.
-2. For each candidate business flow, check `bd list --parent <epic> --title-contains "Trace flow: <flow-name>" --json`. If no issue exists, create one:
+2. For each candidate business flow, check `bd list --all --parent <epic> --title-contains "Trace flow: <flow-name>" --json`. Match exact title under the recorded parent, including closed tasks. If no issue exists, create one:
    `bd create --title="Trace flow: <flow-name>" --type=task --priority=2 --parent=<epic> --description="Entry point: <identifier> (<path:line>). Map: docs/discovery/system-map.md"`
 3. Write each issue id next to its flow in "Candidate business flows".
-4. For each open question that blocks a flow, create a `--type=spike` issue under the epic with `--deps=blocks:<flow issue id>`.
+4. For each new blocking question without an existing issue, create a `--type=spike` issue under the epic with `--deps=blocks:<flow issue id>`.
 
 ## Reply
 

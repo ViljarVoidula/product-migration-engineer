@@ -65,23 +65,58 @@ Clear deletes the local profile. Revoke active sessions separately with the prov
 ## What results mean
 
 - API checks issue GET without following redirects. Optional JSON assertions compare exact scalar values using dot-separated keys or array indexes. Use a separate anonymous case for expected 401/403 responses.
-- UI checks open a fresh Chromium context per case, require a successful response at the expected URL, wait for a visible locator and optionally check its text. They restrict routed requests to same-origin GET/HEAD, disable service workers and close routed WebSockets. Third-party assets, redirects, GraphQL POST or live updates can prevent verification. These controls are not a network sandbox.
+- UI checks open a fresh Chromium context per case, require a successful response at the expected URL, wait for a visible locator and optionally check exact trimmed text. They restrict routed requests to same-origin GET/HEAD, disable service workers and close routed WebSockets. Redirect responses are blocked before following them. Third-party assets, redirects, GraphQL POST or live updates can prevent verification. These controls are not a network sandbox.
 - Standard output contains case IDs, kinds and results. Exit codes are 0 for pass, 1 for failed checks and 2 for setup/input failures. A 401 or login redirect can indicate stale authentication. Verify role and fixture before classifying a regression.
 - Use separate isolated integration tests for writes, multistep interactions, asynchronous outcomes, accessibility and load. A smoke check alone cannot establish release readiness.
 
 ## Compare a slice
 
-For each role, select the reviewed case IDs from the accepted slice before testing. Include a protected control for authenticated roles. Keep the same alias across origins. Capture each attempt in a new directory. For example, from the migration workspace with the two reviewed case files already prepared, use Bash to prevent replacing a previous run.
+Before building a slice, review its inventory against all requirements and acceptance criteria. Store it as `docs/verification/<flow>/<flow-NN>/inventory.json`. Record its SHA-256 and approval decision in the slice document. Check the digest again before running and reviewing. Use a protected positive control with meaningful JSON or UI text for every authenticated group. Keep profile aliases identical across origins.
+
+```json
+{
+  "slice": "order-status-01",
+  "groups": [
+    {
+      "role": "reader",
+      "fixture": "demo",
+      "control": "REQ-001-api",
+      "cases": [
+        {"id":"REQ-001-api","kind":"api","path":"/api/orders/demo","status":200,"json":{"order.status":"paid"}},
+        {"id":"REQ-001-ui","kind":"ui","path":"/orders/demo","visible":"[data-testid=order-status]","text":"Paid"}
+      ]
+    },
+    {
+      "role": "anonymous",
+      "fixture": "demo",
+      "cases": [
+        {"id":"REQ-002-denied","kind":"api","path":"/api/orders/demo","status":401}
+      ]
+    }
+  ]
+}
+```
+
+Example from the migration root after login for both origins. Replace example build IDs, hosts, fixture and expected values. Use fresh attempt directories. This example stops on a failed check and retains the output for diagnosis.
 
 ```bash
 (
-  set -C
-  node "$PME/scripts/verify.js" run https://legacy.example.test reader old.json order-status-01 legacy v1 demo > old.jsonl
-  node "$PME/scripts/verify.js" run https://target.example.test reader new.json order-status-01 target v2 demo > new.jsonl
-  node "$PME/scripts/compare.js" old.jsonl new.jsonl order-status-01 reader demo v1 v2 REQ-001-api REQ-001-ui
+  set -eCu
+  root=docs/verification/order-status/order-status-01
+  plan="$root/inventory.json"
+  old="$root/legacy-v1-01"
+  new="$root/target-v2-01"
+  for role in reader anonymous; do
+    mkdir -p "$old/$role/demo" "$new/$role/demo"
+    node "$PME/scripts/verify.js" run https://legacy.example.test "$role" "$plan" order-status-01 legacy v1 demo > "$old/$role/demo/run.jsonl"
+    node "$PME/scripts/verify.js" run https://target.example.test "$role" "$plan" order-status-01 target v2 demo > "$new/$role/demo/run.jsonl"
+  done
+  node "$PME/scripts/compare.js" --inventory "$plan" order-status-01 v1 v2 "$old" "$new"
 )
 ```
 
-Check each command's exit status. Comparison returns 0 for matching passed checks, 1 for missing, failed or changed checks and 2 for invalid evidence. It prints differences and a count. Even when both tests pass, changing the expected status, JSON assertions, UI text, route or locator requires review. Link intentional differences to their decisions and replacement tests. Never edit a result to turn it green.
+Comparison returns 0 for matching passed checks, 1 for differences or failed checks and 2 for invalid or missing inputs. It checks all planned groups, compares the baseline against approved assertions and flags changed status, JSON, text, paths or locators. The older positional comparison is a single-role diagnostic only.
 
-The build and fixture labels are supplied by the operator. Verify actual deployed versions, feature flags, role permissions, fixture contents and the complete case list separately. The comparison cannot detect the same omission from both case lists and the planned IDs. Independently check coverage against every acceptance criterion. Do not mix partial results from different runs.
+For planned changes use a separate reviewed target case array with the same IDs. Preserve the mismatch, link the decision and verify the replacement test. Never edit a result to turn it green. For non-HTTP work document isolated test evidence.
+
+Verify actual deployed versions, feature flags, role permissions, fixture contents and complete scope independently. Build and fixture labels are operator supplied. The inventory cannot detect a requirement omitted before approval. Do not mix partial results from different attempts.

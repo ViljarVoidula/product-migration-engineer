@@ -52,12 +52,14 @@ Run the `migration-planner` agent with the flow name, the legacy path and the ne
 Ask, in batches of up to 4, only unresolved decisions for the selected slice and shared strategy:
 
 1. **Routing approach and seam.**
-2. **The first slice.**
+2. **The active slice.**
 3. **Source of truth per phase,** and the sync method.
 4. **Rollback for writes made after cutover:** sync back to the legacy system, a forward-fix-only window, or hold writes. Mark this question **Irreversible or costly**.
 5. **Stop thresholds and observation windows.** These are the release owner's call. If they are someone other than the user, record the user's answer as provisional until the release owner confirms.
 6. **Owner for the active slice.**
 7. **Slice boundaries:** any slice the user wants merged, split or reordered.
+
+Before acceptance, save the reviewed legacy cases under `docs/verification/<flow>/<flow-NN>/inventory.json` using the groups format in VERIFY.md. Include each role/fixture, stable case IDs and protected controls. Review against all criteria, including negative paths. Record SHA-256 of that file in the accepted slice with the decision ID. Reapproval is required if the digest changes. For a process with no applicable HTTP or UI, document why and require equivalent isolated test evidence instead.
 
 Then apply the answers. Put the decision ids into `plan.md` and the slice files. If boundaries changed, refresh affected dependencies and details before confirmation. Require explicit acceptance of the flow section and detailed active slice including case IDs per role. Set `Status: accepted (D-xxx)` only on confirmed items. Leave future rows proposed. Provisional decisions cannot authorize release.
 
@@ -65,9 +67,9 @@ Then apply the answers. Put the decision ids into `plan.md` and the slice files.
 
 Show the issues you will create, and ask before you create them. Skip this step if `bd` isn't on the PATH or there's no epic, and say which one is missing.
 
-1. **Flow epic.** Unless `bd list --parent <epic> --title-contains "Migrate flow: <flow>" --json` already finds one, create it:
+1. **Flow epic.** Unless `bd list --all --parent <epic> --title-contains "Migrate flow: <flow>" --json` finds an exact title and parent match, create it:
    `bd create --title="Migrate flow: <flow>" --type=epic --priority=1 --parent=<epic> --description="Plan: docs/migration/plan.md. Design: docs/design/<flow>/."`
-2. **One task per accepted slice,** unless one with the same title already exists:
+2. **One task per accepted slice,** reuse the recorded issue ID or match the exact slice ID under its flow epic including closed issues, even when the title has changed:
    `bd create --title="Slice <flow>-<NN>: <title>" --type=task --priority=<1 for the first slice, else 2> --parent=<flow epic> --description="docs/migration/slices/<file>. Outcome: <outcome>. Rollback: <type>."`
 3. **Order between slices:** only for existing issues with no such edge, `bd dep add <later slice> --blocked-by <earlier slice>`.
 4. **Record the ids.** Write each issue id into the slice file's `Beads:` line.

@@ -10,8 +10,8 @@ Load the `decision-gates` skill and follow it.
 First, check what already exists (git, `.beads/`, `docs/`) and show the user the plan: what each step below will create and what it will keep. Ask them to confirm it before you change anything. Then do the steps in order and report what each one did. Do not overwrite a file that already exists: say it was kept.
 
 1. **Git.** If this folder is not inside a git repository, run `git init`.
-2. **Beads.** Check `bd --version`. If `bd` is missing, stop and point the user to "Installing beads" in the plugin's README. If there is no `.beads/` folder here, run `bd init`.
-3. **Folders.** Create `docs/discovery/flows/`, `docs/openapi/`, `docs/design/adr/` and `docs/migration/slices/` if they are missing (`/design` adds `docs/design/<flow>/` per flow). Create `docs/discovery/decisions.md` with the decision log's header row from the `decision-gates` skill, and record each choice made during this command in it (the target stack is the first).
+2. **Beads.** Check `bd --version`. If absent from PATH check the Go bin directory (typically `$HOME/go/bin/bd`) and use the same verified executable throughout. If `bd` is missing, stop and point the user to "Installing beads" in the plugin's README. If there is no `.beads/` folder here, run `bd init`.
+3. **Folders.** Create `docs/discovery/flows/`, `docs/discovery/interfaces/`, `docs/discovery/reviews/`, `docs/verification/`, `docs/openapi/`, `docs/design/adr/` and `docs/migration/slices/` if they are missing (`/design` adds `docs/design/<flow>/` per flow). Create `docs/discovery/decisions.md` with the decision log's header row from the `decision-gates` skill, and record each choice made during this command in it (the target stack is the first).
 4. **Constraints.** If `docs/design/constraints.md` does not exist, show the user the default stack below, ask whether this project changes any of it, and write the file in this form with their answers:
 
    ```markdown
@@ -42,7 +42,7 @@ First, check what already exists (git, `.beads/`, `docs/`) and show the user the
    - Auth provider
    ```
 
-5. **Epic.** Unless `bd list` already shows an open epic for this legacy system, create one:
+5. **Epic.** Reuse the recorded epic ID if valid. Otherwise search `bd list --all --type=epic --json` by exact system title. Resolve ambiguity or a closed match before proceeding. If none matches, create one:
    `bd create --title="Migrate <legacy system name>" --type=epic --priority=1 --description="Discover, redesign and migrate <legacy system name> step by step. Discovery output: docs/discovery/. Design: docs/design/. Migration slices: docs/migration/slices/."`
-   and write its id into `docs/migration/README.md` as `Epic: <id>`.
+   For both new and existing epics ensure the id is present in `docs/migration/README.md` as `Epic: <id>`.
 6. **Summary.** Tell the user what was created, and the order of work from here: `/discover <path to the legacy code>` (which agrees a discovery plan before any mapping starts), then `/design <flow>` and `/plan-migration <flow>` for each flow.

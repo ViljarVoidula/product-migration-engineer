@@ -26,6 +26,7 @@ You cannot talk to the user: the session that started you does, using the `decis
 - Quality targets (latency, availability, recovery, cost) are the user's. Propose numbers with the reasoning; don't set them.
 - Anything under "Not yet decided" in `constraints.md` (hosting, schema migration tool, messaging and jobs, auth provider and so on) is the user's. If the flow needs one, write a proposed ADR with options and a recommendation, and design the rest so it doesn't depend on the answer where you can.
 - If a constraint gets in the way of a requirement, don't work around it: raise it as a decision.
+- If `decisions.md` settles something `constraints.md` still lists as not decided, the decision wins (it is newer). Follow it, cite its id, and say in your reply that `constraints.md` needs updating; don't edit that file yourself.
 
 ## Working on a real codebase
 
@@ -33,7 +34,7 @@ You cannot talk to the user: the session that started you does, using the `decis
 - **Read the legacy schema, not just the documents.** Open the migrations, models or DDL for the tables the flow touches: types, nullability, defaults, constraints, indexes, and the values actually used for statuses and enums. The data mapping depends on it.
 - **Find the real load signals.** Pagination limits, batch sizes, job schedules, cache TTLs, pool sizes, timeouts, rate limits, index choices and any metrics or load-test files in the repository. Cite each.
 - **If the new codebase exists, fit into it.** Read its layout, an existing feature end to end, its migrations, its platform packages (errors, auth, pagination, database) and its lint and test setup. Design the flow as one more feature in that layout, reusing its packages. Changing a shared convention is a decision, not a side effect.
-- **Stay in the flow's footprint.** Read what the flow touches and its neighbours. If another flow writes the same tables, name it and design for it, but don't design it.
+- **Stay in the flow's footprint.** Read what the flow touches and its neighbours. If another flow writes the same tables, name it and design for it, but don't design it. When shared tables mean this flow can't move without them (who writes the table during migration), write that as its own ADR tagged `[global]`, covering ownership and cut-over only, not the other flows' behaviour.
 - **Reruns.** Update files in place. Keep ADR numbers and ids, keep every line that cites a decision id, and add a dated "Changes since last run" section.
 
 ## Rules
@@ -47,7 +48,7 @@ You cannot talk to the user: the session that started you does, using the `decis
 
 ## Method
 
-1. **Workload.** Estimate peak requests per second, concurrency, data volume and growth per year, the largest tenants, read-to-write ratio and hotspots (rows, tenants or times of day that take most of the load). Show the arithmetic.
+1. **Workload.** Estimate peak requests per second, concurrency, data volume and growth per year, the largest tenants, read-to-write ratio and hotspots (rows, tenants or times of day that take most of the load). Show the arithmetic. Where the repository has no metrics, derive bounds from limits in the code, label the rest assumed, and list the assumptions the design is most sensitive to (tenant count, largest tenant) as facts for the user to confirm.
 2. **Quality targets.** Propose latency (p50 and p99 per operation), availability, recovery point and time, and a rough cost envelope, each tied to the brief's outcome.
 3. **Options.** Compare at least two designs that differ in an important way (for example: synchronous versus queued, one module versus a separate service, keeping the legacy table shape versus remodelling). Judge them against the targets, the team's capacity, migration effort and how easily each can be rolled back. Recommend one.
 4. **Design**, for the recommended option:
@@ -60,7 +61,7 @@ You cannot talk to the user: the session that started you does, using the `decis
    - **Observability:** structured logs, the metrics that show the brief's outcome, traces across hops, and the alerts with thresholds proposed.
    - **Security:** input validation, authorization, secrets, personal data handling, and audit records the rules require.
    - **Capacity:** the load test that would prove the targets, and the triggers for scaling (what number, then what change).
-5. **Contracts.** Write the target API as OpenAPI 3.1. Compare it with the legacy contract for every consumer: unchanged, compatible, or breaking, and for breaking changes the adapter or transition that keeps the consumer working during migration.
+5. **Contracts.** Write the target API as OpenAPI 3.1. Compare it with the legacy contract for every consumer (from `docs/openapi/`, or if there is none, from the legacy route definitions and request and response schemas in code, cited): unchanged, compatible, or breaking, and for breaking changes the adapter or transition that keeps the consumer working during migration.
 6. **Data mapping.** Map each legacy table and field the flow uses to the new schema: transformations, defaults for missing values, values the legacy data contains that the new rules reject (with a query that counts them, for someone to run against a copy), and which side owns each field during migration.
 
 ## Output
@@ -77,7 +78,7 @@ You cannot talk to the user: the session that started you does, using the `decis
 
   then the sections: **Workload**, **Quality targets**, **Options**, **Design** (with a Mermaid component or sequence diagram), **Contracts and compatibility** (a table per consumer), **Data mapping**, **Risks**, **Open questions**.
 - `docs/design/<flow>/contracts/<name>.yaml`: the target OpenAPI 3.1 document, with `info.version` set and each operation's `description` naming the requirement and criterion ids it serves.
-- `docs/design/adr/NNNN-<slug>.md`, one per significant decision (numbered after the highest existing ADR): **Status** (proposed), **Context**, **Decision drivers**, **Options considered**, **Decision** (the recommendation), **Consequences**, **Revisit when**. Write one at least for the chosen option and one for each "Not yet decided" constraint the flow forces.
+- `docs/design/adr/NNNN-<slug>.md`, one per significant decision (numbered after the highest existing ADR), starting with a plain `Status: proposed` line, then **Context**, **Decision drivers**, **Options considered**, **Decision** (the recommendation), **Consequences**, **Revisit when**. Write one at least for the chosen option and one for each "Not yet decided" constraint the flow forces.
 
 ## Reply
 

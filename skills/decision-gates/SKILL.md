@@ -26,7 +26,7 @@ Ask before any of these, and never act on your own guess:
 | **Priority** | Which flow to trace first, which slice to migrate first. |
 | **Meaning** | An inferred rule, a conflict between code and documents, or behaviour the code doesn't settle. |
 | **Keep or change** | An oddity or likely bug in the old system: carry it over, fix it, or drop it. |
-| **Target** | Anything in or not yet in `docs/design/constraints.md`. |
+| **Target** | Anything in or not yet in `docs/design/constraints.md`. Once decided, ask before adding it to that file's table, and then add it, so the file and the log never disagree. |
 | **Irreversible or costly** | Anything outward-facing, expensive to undo, or touching production. |
 
 Don't ask about things that are evidence rather than choices (what the code does), or reversible mechanics with an obvious default (file names, the order of sections). Pick, and mention it in one line.
@@ -76,7 +76,9 @@ What goes in it:
 
 - **Only what is still open.** A change that just applies a recorded decision isn't asked again: cite the decision id in the document and leave it out.
 - **Group what stands or falls together.** New requirements that only exist because of one option, or keeps that follow from the chosen journey, are one decision ("accept these five as a set"), with the members listed. The user can still split a group.
-- **Most blocking first, at most 8.** Anything beyond that goes under "Later decisions" as one line each; the main session asks those in a later round.
+- **Most blocking first, at most 8.** Anything beyond that goes under "Later decisions" as one line each; the main session asks those in a later round. An agent's "always include" list names what must appear in one of the two sections; this cap decides which.
+- **Tag the scope.** Start each with `[<flow>]` or `[global]`, so a decision that binds every flow is visible as such.
+- **Facts are not decisions.** Things nobody can choose but someone has to know (does the platform support X, how many tenants exist) go under "Facts to confirm", each with who could answer it. The main session asks them alongside the decisions they unblock.
 - **Need decided, mechanism not.** If a requirement needs something the constraints leave "Not yet decided" (a notification channel, a queue), name the need, leave the mechanism to the agent that owns it, and don't ask the user to pick a mechanism early.
 
 The form:
