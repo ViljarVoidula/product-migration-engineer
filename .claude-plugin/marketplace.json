@@ -1,13 +1,14 @@
 {
   "name": "product-migration-engineer",
   "owner": {
-    "name": "product-migration-engineer"
+    "name": "Viljar Võidula",
+    "url": "https://github.com/ViljarVoidula"
   },
   "plugins": [
     {
       "name": "product-migration-engineer",
       "source": "./",
-      "description": "Legacy discovery and migration planning agents."
+      "description": "Discover legacy systems, redesign their processes and architecture, and plan and verify a step-by-step, reversible migration, with you deciding at every key step."
     }
   ],
   "metadata": {

@@ -1,6 +1,5 @@
 {
   "name": "product-migration-engineer",
-  "version": "0.2.0",
   "description": "Discover legacy processes, design replacements and verify reversible migration slices with Playwright.",
   "keywords": [
     "migration",
@@ -10,6 +9,10 @@
     "beads"
   ],
   "author": {
-    "name": "product-migration-engineer"
-  }
+    "name": "Viljar Võidula",
+    "url": "https://github.com/ViljarVoidula"
+  },
+  "homepage": "https://github.com/ViljarVoidula/product-migration-engineer",
+  "repository": "https://github.com/ViljarVoidula/product-migration-engineer",
+  "license": "MIT"
 }

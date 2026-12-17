@@ -37,16 +37,62 @@ The agents gather evidence and propose; you set the plan and make the key decisi
 - **git**, since beads keeps its data next to a git repository.
 - **Node 20+ and pnpm** for runtime checks, plus Playwright Chromium for UI or browser login. See [VERIFY.md](VERIFY.md).
 
-## Install in a project
+## Install
 
-In Claude Code, from any project:
+In Claude Code:
 
 ```
-/plugin marketplace add /home/viljar/Projects/product-migration-engineer
+/plugin marketplace add ViljarVoidula/product-migration-engineer
 /plugin install product-migration-engineer@product-migration-engineer
 ```
 
-Once this repository is pushed to a git host, use its URL or `owner/repo` in place of the local path, so other machines and teammates can install it the same way.
+or from a shell:
+
+```bash
+claude plugin marketplace add ViljarVoidula/product-migration-engineer
+claude plugin install product-migration-engineer@product-migration-engineer
+```
+
+To get the latest version later:
+
+```bash
+claude plugin marketplace update product-migration-engineer
+claude plugin update product-migration-engineer@product-migration-engineer
+```
+
+then run `/reload-plugins` or start a new session. Each commit on `main` is a new version. To stay on a fixed release instead, add the marketplace with a tag: `ViljarVoidula/product-migration-engineer#<tag>`.
+
+### For a team
+
+Commit this to the migration project's `.claude/settings.json`, so everyone who opens the project is offered the plugin:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "product-migration-engineer": {
+      "source": { "source": "github", "repo": "ViljarVoidula/product-migration-engineer" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "product-migration-engineer@product-migration-engineer": true
+  }
+}
+```
+
+The marketplace is added once a teammate trusts the folder. Each teammate still installs the plugin once per clone:
+
+```bash
+claude plugin install product-migration-engineer@product-migration-engineer --scope project
+```
+
+### From a local checkout
+
+To try changes before pushing them, start Claude Code with the checkout loaded directly:
+
+```bash
+claude --plugin-dir /path/to/product-migration-engineer
+```
 
 Then, in the project that will hold the migration work:
 
@@ -108,3 +154,7 @@ docs/
   migration/slices/<flow>-NN-*.md  migration-planner
   migration/traceability.md        migration-planner (rule → REQ → decision → contract → slice → test)
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
