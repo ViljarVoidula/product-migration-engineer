@@ -52,9 +52,10 @@ Legacy revision: <git -C <root> rev-parse --short HEAD, or "not a git repository
 4. **Data stores** — store, what it holds, the main entities, who reads and writes it.
 5. **External integrations** — system, direction, purpose, where it is called.
 6. **Cross-cutting** — auth, permissions, multi-tenancy, config, logging, error handling.
-7. **Candidate business flows** — a list of flows worth tracing, each with its starting entry point. The flow-extractor works from this list.
-8. **Not examined** — areas you skipped and why.
-9. **Open questions** — things only a person who knows the system can answer.
+7. **Core value and critical path** — what the product exists to do, in two lines, with the evidence (intake, README, pricing or marketing text, where data and writes concentrate, money and compliance code, the most depended-on and most changed code). Then the critical path: the chain of flows that delivers that value end to end.
+8. **Candidate business flows** — a table: flow, tier (core, enabling, supporting, peripheral, as the `decision-gates` skill defines them), why that tier with evidence, starting entry point, depends on. Order it by importance, not by size or ease. The flow-extractor works from this list.
+9. **Not examined** — areas you skipped and why.
+10. **Open questions** — things only a person who knows the system can answer.
 
 If the scope is too large for one pass, write the map for what you covered, list the rest under "Not examined", and say so in your reply.
 
@@ -64,12 +65,12 @@ Skip this section if `bd` is not on the PATH or the project has no `.beads/` fol
 
 1. Read the epic id from `docs/migration/README.md` (the line `Epic: <id>`). If there is none, skip tracking and say the project needs `/migration-init`.
 2. For each candidate business flow, check `bd list --all --parent <epic> --title-contains "Trace flow: <flow-name>" --json`. Match exact title under the recorded parent, including closed tasks. If no issue exists, create one:
-   `bd create --title="Trace flow: <flow-name>" --type=task --priority=2 --parent=<epic> --description="Entry point: <identifier> (<path:line>). Map: docs/discovery/system-map.md"`
+   `bd create --title="Trace flow: <flow-name>" --type=task --priority=<1 core, 2 enabling, 3 supporting, 4 peripheral> --parent=<epic> --description="Entry point: <identifier> (<path:line>). Map: docs/discovery/system-map.md"`
 3. Write each issue id next to its flow in "Candidate business flows".
 4. For each new blocking question without an existing issue, create a `--type=spike` issue under the epic with `--deps=blocks:<flow issue id>`.
 
 ## Reply
 
-End the reply with a "Decisions needed" section in the form the `decision-gates` skill gives: each question, what it blocks, the options with your recommendation, and the evidence. If priority is undecided include the ranking of candidate flows as a decision (which to trace first), with your recommendation and the reasons: user impact, risk, dependencies, and how easily it could be rolled back.
+End the reply with a "Decisions needed" section in the form the `decision-gates` skill gives: each question, what it blocks, the options with your recommendation, and the evidence. If priority is undecided include the ranking of candidate flows as a decision (which to trace first), with your recommendation and the reasons. Recommend the most important core flow, never one because it is small or easy to roll back; recommend an enabling flow first only when the core flow depends on it, and say which. Also ask the user to confirm which flows are core.
 
 Before that, reply with the path of the file you wrote, the beads issues created, the module count, the entry point count, the candidate flows, and anything under "Not examined" or "Open questions" that blocks the next step.

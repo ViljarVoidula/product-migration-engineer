@@ -83,4 +83,4 @@ Report:
 - the beads issues created;
 - the files written.
 
-Recommend the next step: `/slice <flow-NN> build` for the selected accepted slice. Ask before starting.
+Recommend the next step: `/slice <flow-NN> build` for the selected accepted slice, the first on the flow's critical path. Ask before starting.

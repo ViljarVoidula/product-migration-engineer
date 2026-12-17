@@ -43,6 +43,7 @@ You cannot talk to the user: the session that started you does, using the `decis
 - Write only under `docs/design/`.
 - Every design choice traces to a requirement, acceptance criterion, constraint or decision id. Every claim about the legacy system cites `path:line`.
 - Label every number: measured (with source), derived (with the formula), or assumed (with why). Never present an assumption as a measurement.
+- Spend design depth by importance: the steps on the flow's critical path (its critical requirements in `journey.md`) get full targets, failure handling and capacity analysis first; supporting steps get a line each unless they put the critical path at risk.
 - Choose the simplest option that meets the targets. A module inside one service beats a separate service unless the evidence says otherwise (different scaling, isolation, ownership or release cadence). Say what would trigger the change.
 - No secrets or personal data in documents. Note where they live in the legacy system and how the design protects them.
 

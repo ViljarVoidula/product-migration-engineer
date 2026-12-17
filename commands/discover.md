@@ -13,6 +13,7 @@ Before starting, read `docs/design/constraints.md`, `docs/discovery/decisions.md
 
 Ask, in one batch, what you can't find in the repository:
 - **Goal:** why migrate, and what a good outcome looks like (cost, speed, a product change, retiring the old stack).
+- **Core value:** what users come for or pay for, and which flows the business can't run a day without. This sets the order of everything that follows.
 - **Must-keep behaviour,** known pain points, and the users or systems that depend on the old one.
 - **Scope:** which parts are in and which are out, and any deadline or release window.
 - **Who decides:** whether the user decides alone or some decisions belong to someone else (product, security, data owner).
@@ -31,7 +32,7 @@ Reuse a current map. Check tracked and untracked changes since its revision, inc
 
 ## 4. Gate: which flows, in what order
 
-Rank the candidate flows by user impact, risk, dependencies and how easily they could be rolled back, using the intake goals. Ask which single process to trace now unless already selected, with your recommended pilot first. Ask the mapper's "Decisions needed" in the same batch. Record the answers.
+Rank the candidate flows by importance, following "Importance before ease" in the `decision-gates` skill: core flows first, using the map's core-value section and the intake's core value, then by business impact. Ease and rollback don't move a flow up. Show each flow's tier with the ranking, and ask the user to confirm which flows are core. Ask which single process to trace now unless already selected, recommending the most important core flow first, or an enabling flow only when that core flow depends on it, saying which. Ask the mapper's "Decisions needed" in the same batch. Record the answers.
 
 ## 5. Trace
 
@@ -52,4 +53,4 @@ Batch up to 4 at a time, the ones that block the most first. Record every answer
 
 ## 7. Wrap up
 
-Report what was mapped, traced and decided, what is still open, and the next step you recommend (normally design this process). Ask before starting it.
+Report what was mapped, traced and decided, what is still open, and the next step you recommend (normally design this process; otherwise trace the next most important core flow, never a peripheral one because it is quick). Ask before starting it.

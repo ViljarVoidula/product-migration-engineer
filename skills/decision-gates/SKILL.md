@@ -31,6 +31,25 @@ Ask before any of these, and never act on your own guess:
 
 Don't ask about things that are evidence rather than choices (what the code does), or reversible mechanics with an obvious default (file names, the order of sections). Pick, and mention it in one line.
 
+## Importance before ease
+
+Every ranking the agents propose (which flow to trace, design or migrate first, which slice goes first, which pain point to fix, where to spend design effort) puts the most important work first, not the easiest.
+
+| Tier | What belongs here |
+|---|---|
+| **Core** | The product's value proposition and its critical path: the job users come or pay for, the flows whose failure stops the business (revenue, the main user outcome, the compliance the product exists to provide). |
+| **Enabling** | Only what a core flow can't run without: the identity, data or integration it reads or calls. |
+| **Supporting** | Makes the core better or cheaper to run: notifications, admin tools, reports, imports. |
+| **Peripheral** | Everything else: examples, resets, rarely used settings. |
+
+Within a tier, rank by business impact: users or revenue affected, how often it runs, and what a failure costs.
+
+- **Never recommend work because it is small, easy, read-only or low risk.** Size and risk decide *how* the important work is done (thin slices, read paths first within it, one cohort first, shadow runs, flags), not *whether* it goes first.
+- **Recommend a lower tier first only when a core flow depends on it,** and say which core flow it unblocks. Take only the part the core needs.
+- **The pilot is the thinnest end-to-end slice of the most important core flow,** not a separate easy flow. It proves the new system can carry the product's value.
+- **The first cohort is small, not trivial.** Limit the blast radius by size (one tenant, a few users, a share of traffic), but pick a cohort that really uses the core flow. An idle or test tenant proves nothing about the core.
+- **Evidence for importance:** the user's stated value proposition (`intake.md`); README, pricing or marketing text; where data and writes concentrate (largest tables, busiest writers); money, compliance and legal code; the code most other modules depend on; the most-changed areas in git history. Cite it. Where the evidence is thin, say so and ask: the user's view of what is core wins.
+
 ## How to ask
 
 - **One decision per question.** Ask with AskUserQuestion when it is available, or as a short numbered list when it is not.
@@ -47,7 +66,7 @@ Prefix new decision questions with [global], [flow] or [flow-NN] using actual ID
 ```markdown
 | ID | Date | Decision | Options considered | Chosen | By | Evidence | Beads |
 |----|------|----------|--------------------|--------|----|----------|-------|
-| D-001 | 2026-12-17 | Pilot flow | order-status lookup; checkout; invoicing | order-status lookup | user | flows ranked in system-map.md | bd-12 |
+| D-001 | 2026-12-17 | Pilot flow | checkout (core); invoicing (core); order-status lookup (supporting) | checkout | user | core value in system-map.md | bd-12 |
 ```
 
 ```bash

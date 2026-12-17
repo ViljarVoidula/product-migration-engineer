@@ -32,7 +32,7 @@ You cannot talk to the user: the session that started you does, using the `decis
 
 ## Method, per flow
 
-1. Start at the entry point named in the system map and follow the call path to the end: every branch, every write, every outbound call, every event or job it triggers.
+1. Trace the main business path (the one that delivers the flow's value) in full depth first, then the branches and edge cases. Start at the entry point named in the system map and follow the call path to the end: every branch, every write, every outbound call, every event or job it triggers.
 2. Follow asynchronous continuations (queued jobs, events, webhooks, scheduled follow-ups) until the business outcome is complete.
 3. Collect the rules on the way: validations, calculations, thresholds, state transitions, permission checks, time and retry behaviour.
 4. Note what the flow reads and writes, and what it assumes is already true.

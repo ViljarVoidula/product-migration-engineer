@@ -81,4 +81,4 @@ Then apply the answers:
 
 ## 7. Wrap up
 
-Report what was designed and decided, what's still open, and the files written. Recommend the next step: `/plan-migration <flow>`, or `/design` for another flow when the next one shares this flow's data. Ask before starting it.
+Report what was designed and decided, what's still open, and the files written. Recommend the next step: `/plan-migration <flow>`, or `/design` for the next most important flow (by tier in the system map: core before enabling, supporting and peripheral), preferring one that shares this flow's data only within the same tier. Ask before starting it.

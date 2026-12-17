@@ -1,6 +1,6 @@
 # Claude Code migration playbook
 
-Start with one user outcome that has measurable value, known consumers and a reversible routing boundary. For example, migrate order status lookup before changing order writes. Map broadly once, then repeat discovery through rollout for each flow.
+Start with what matters most: the core flow that carries the product's value proposition, cut into a thin end-to-end slice behind a reversible routing boundary. For example, migrate a thin slice of checkout for one cohort before order status lookup or admin reports. Importance decides the order; risk decides how thin the slice is and how carefully it is released. Map broadly once, then repeat discovery through rollout for each flow.
 
 ## Start a pilot
 
@@ -12,7 +12,7 @@ claude --plugin-dir /absolute/path/to/product-migration-engineer --add-dir /abso
 
 Run `/product-migration-engineer:migration-init <system name>`. Confirm target constraints and identify a product owner, engineering owner and release owner. Run `/product-migration-engineer:discover <legacy-path> [flow]` to begin. For an existing slice use `/product-migration-engineer:slice <flow-NN> status`. The following prompt illustrates the pilot scope.
 
-> Use codebase-mapper on <legacy path>. Rank the candidate flows by user impact, volume, dependencies, risk and ease of rollback. Mark missing evidence. Recommend one pilot and explain the choice. Run flow-extractor for the selected flow only. Report unmapped areas and the three questions most likely to change the design. Stop before redesign.
+> Use codebase-mapper on <legacy path>. Identify the core value proposition and critical path. Rank the candidate flows by importance (core, enabling, supporting, peripheral), then business impact and volume, never by ease. Mark missing evidence. Recommend the most important core flow as the pilot and explain the choice. Run flow-extractor for the selected flow only. Report unmapped areas and the three questions most likely to change the design. Stop before redesign.
 
 ## Delivery loop
 
